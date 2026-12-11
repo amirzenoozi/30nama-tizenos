@@ -423,7 +423,7 @@
       win(ri, ix >= 0 ? ix : (mem[ri] || 0));
     }
     function setRow(ri) {
-      var ty = 640 - (tops[ri] || 0); // ri === rowEls.length is the guest sign-in note: no row to mark current
+      var ty = 624 - (tops[ri] || 0); // ri === rowEls.length is the guest sign-in note: no row to mark current
       if (rowsTy !== ty) { rowsTy = ty; rowsEl.style.transform = 'translateY(' + ty + 'px)'; }
       if (st.row !== ri || !rowEls[ri] || !rowEls[ri].classList.contains('cur')) {
         for (var k = 0; k < rowEls.length; k++) { rowEls[k].classList.toggle('past', k < ri); rowEls[k].classList.toggle('cur', k === ri); }
@@ -800,9 +800,9 @@
           }
         }
         xEl = el('div', 'd-x'); xEl.appendChild(el('div', 'd-x-bg')); xEl.onnav = xNav; dpage.appendChild(xEl);
-        if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 364); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
-        if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 364); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
-        if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 388); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
+        if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 380); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
+        if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 380); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
+        if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 404); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
         if (d.recs.length) {
           var recRow = null, got = {}, n = 0, queued = [];
           var addRec = function (p) {
@@ -814,7 +814,7 @@
               got[p.id] = 1; n++;
               if (!recRow) {
                 queued.push(p); if (queued.length < 3) return;
-                recRow = xRowAdd('rec', N.t('moreLikeThis'), 396); queued.forEach(addRec); return;
+                recRow = xRowAdd('rec', N.t('moreLikeThis'), 412); queued.forEach(addRec); return;
               }
               addRec(p);
             });

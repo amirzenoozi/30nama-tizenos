@@ -267,12 +267,12 @@ html[dir=rtl] .chev.next{right:auto;left:40px}
 .home.browse .chev{opacity:0}
 .home.browse .hero-ui{opacity:0;pointer-events:none}
 .rows{position:absolute;left:0;top:0;width:1920px;will-change:transform;transform:translateY(860px);transition:transform var(--d-page) var(--e-emph)}
-.hrow{position:relative;height:396px;transition:opacity 240ms var(--e-out)}
+.hrow{position:relative;height:412px;transition:opacity 240ms var(--e-out)}
 .hrow.past{opacity:0}
 .hrow-h{position:absolute;top:0;left:var(--start);font-size:var(--t-m);font-weight:700;color:var(--text-2);line-height:48px;height:48px;white-space:nowrap}
 html[dir=rtl] .hrow-h{left:auto;right:var(--start)}
 .hrow.cur .hrow-h{color:var(--text-1)}
-.track{position:absolute;top:64px;left:0;display:flex;align-items:flex-start;padding-left:184px;padding-right:96px;transition:transform var(--d-move) var(--e-emph)}
+.track{position:absolute;top:80px;left:0;display:flex;align-items:flex-start;padding-left:184px;padding-right:96px;transition:transform var(--d-move) var(--e-emph)}
 html[dir=rtl] .track{left:auto;right:0;padding-right:184px;padding-left:96px}
 .hrow.cur .track{will-change:transform} /* only the focused row slides: don't keep ~15 wide layers alive */
 .track>*{margin-right:24px}
