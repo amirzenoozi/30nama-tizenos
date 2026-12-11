@@ -11,6 +11,18 @@
   ui.setIcon = function (svg, name) {
     var u = svg.firstChild; u.setAttributeNS(XL, 'xlink:href', '#i-' + name); u.setAttribute('href', '#i-' + name);
   };
+  // Hint text marks remote keys with ▲ ▼ ◀ ▶ (and skip with ⏭); they are drawn as icons and never mirror, since they name physical keys.
+  var KEY_ICONS = { '▲': 'up', '▼': 'down', '◀': 'left', '▶': 'right', '⏭': 'skip' };
+  ui.setHint = function (box, text) {
+    box.textContent = '';
+    String(text).split(/([▲▼◀▶⏭])/).forEach(function (part) {
+      if (KEY_ICONS[part]) box.appendChild(ui.icon(KEY_ICONS[part], 'key-ico'));
+      else if (part) box.appendChild(document.createTextNode(part));
+    });
+    return box;
+  };
+  // The ‹ › pair beside a value that Left/Right change; it mirrors in RTL like the text pair did.
+  ui.stepArrows = function () { return [ui.icon('left', 'step-ico'), ui.icon('right', 'step-ico')]; };
   ui.btn = function (text, fn, cls, icon) {
     var b = el('button', 'btn f fl' + (cls ? ' ' + cls : ''));
     if (icon) b.appendChild(ui.icon(icon));

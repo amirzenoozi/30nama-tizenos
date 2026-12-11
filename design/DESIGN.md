@@ -236,6 +236,8 @@ Text content changes inside the player OSD (time), list contents, settings value
 - At the top (y=54) is the brand monogram "30" in Vz 800, 40px, accent.
 - Icons are inline SVG, 40px, with a 2.5px stroke and `currentColor`. They are stacked and centered vertically, with a 72px pitch. The order is: **Search, Home, My list, Movies, Series, Anime, Archive, Settings**. My list has Watchlist and Favorites tabs. Account details live in Settings, not the rail. Movies, Series and Anime route to archive with the slug.
 - Icon colors are text-3. The current page's icon is text-1, with a 4x28px accent bar at the start edge (x=0).
+- **Every icon in the app uses this line style:** the 24-unit sprite in `index.html`, round caps and joins, about 2.5px on screen. Smaller icons get a thicker `stroke-width` to keep that weight (1.85 on 32px buttons, 1.75 on 34px player-menu tabs). Play and pause stay solid, with rounded corners.
+- **Arrows are always icons, never typed characters.** Translations mark remote keys with ▲ ▼ ◀ ▶ (and ⏭ for skip), and `ui.setHint` draws them as chevron icons that never mirror, because they name physical keys. The ‹ › pair beside a value (`ui.stepArrows`) and the billboard arrows mirror in RTL.
 
 **Expanded (focus enters the rail):**
 - A `.rail-panel` layer, 440px wide, fades in with `linear-gradient(to right, rgba(7,8,11,.97) 0 340px, rgba(7,8,11,0) 440px)`. It animates opacity plus `translateX(calc(var(--dir)*-24px))` to 0 over 240ms. Use no width animation. The panel overlays content, and content never reflows.

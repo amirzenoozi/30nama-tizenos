@@ -184,6 +184,7 @@
       root.appendChild(heroUi);
       if (heroes.length > 1) {
         chPrev = el('button', 'chev prev f'); chNext = el('button', 'chev next f');
+        chPrev.appendChild(ui.icon('left')); chNext.appendChild(ui.icon('right'));
         chPrev.onclick = function () { heroStep(-1); }; chNext.onclick = function () { heroStep(1); };
         chPrev.onfocus2 = chNext.onfocus2 = function () { if (st.mode !== 'hero') exitBrowse(); heroNav = lastAct = Date.now(); };
         root.appendChild(chPrev); root.appendChild(chNext);
@@ -747,7 +748,7 @@
           }
           return true;
         };
-        var ft = el('div', 'rv-f'); ft.appendChild(cb); ft.appendChild(el('span', 'rv-hint', N.t('scrollHint'))); box.appendChild(ft);
+        var ft = el('div', 'rv-f'); ft.appendChild(cb); ft.appendChild(ui.setHint(el('span', 'rv-hint'), N.t('scrollHint'))); box.appendChild(ft);
         m.appendChild(box); root.appendChild(m); rvOpen = { el: m, prev: N.nav.cur };
         N.nav.pushScope(m); void m.offsetWidth; m.classList.add('show'); N.nav.focus(cb, true);
       }
@@ -963,7 +964,7 @@
     var mic = key(ui.icon('mic'), 'qmic', function () { hid.value = q; N.nav.focus(hid); }), micBelow = null;
     panel.appendChild(mic);
     var kb = el('div', 'kb ' + kbLang), grid = el('div', 'grid'), fn = el('div', 'fn');
-    kb.appendChild(grid); kb.appendChild(fn); kb.appendChild(el('div', 'kb-hint', N.t('kbHint'))); panel.appendChild(kb);
+    kb.appendChild(grid); kb.appendChild(fn); kb.appendChild(ui.setHint(el('div', 'kb-hint'), N.t('kbHint'))); panel.appendChild(kb);
     var hid = el('input'); hid.type = 'text'; hid.setAttribute('autocomplete', 'off'); hid.style.cssText = 'position:absolute;left:-2000px;top:0;width:10px;height:10px';
     root.appendChild(hid);
 
@@ -1339,7 +1340,8 @@
     }
     // option row. opts: values [{v,label}], get(), set(v); clamp: arrows stop at the ends instead of wrapping (sliders)
     function opt(label, values, get, set, clamp) {
-      var r = el('div', 'orow f fl'), v = el('div', 'v'), val = el('span', ''), hint = el('span', 'hint', '‹ ›');
+      var r = el('div', 'orow f fl'), v = el('div', 'v'), val = el('span', ''), hint = el('span', 'hint'), arrows = ui.stepArrows();
+      hint.appendChild(arrows[0]); hint.appendChild(arrows[1]);
       r.appendChild(el('span', '', label)); v.appendChild(hint); v.appendChild(val); r.appendChild(v);
       function paintV() { var cur = get(); for (var i = 0; i < values.length; i++) if (values[i].v === cur) { val.textContent = values[i].label; return i; } val.textContent = values[0].label; return 0; }
       function cycle(d, stop) { var i = paintV(), j = stop ? Math.max(0, Math.min(values.length - 1, i + d)) : (i + d + values.length) % values.length; if (j !== i) { set(values[j].v); paintV(); } }
