@@ -293,6 +293,7 @@ y  640 │  FOCUS LINE: the focused row's header top is always here
        │  header --t-m 700 (48 incl. gap) + cards 300 → bottom 988
 y 1036 │  next row header peeks (scroll affordance)
 ```
+- **Billboard spacing** (shared with Details, 8px grid): eyebrow → title 8, title → subtitle 8, → meta 16, meta → plot 16, plot → buttons 32, buttons → dots 32. The column is bottom-anchored, so extra lines grow it upward and the buttons never move.
 - **Score badges** are outlined pills (2px text-3 border, 2/12 padding) grouped 8px apart, always LTR and monochrome (text-1, no brand colors): IMDb (solid "IMDb" plate icon + score), Rotten Tomatoes (tomato icon at 60%+, splat below + percentage), Metacritic ("Metacritic" label + score), and TMDB when enriched. The billboard shows only IMDb; Details shows all. The 30nama site score is not shown. Age is an outlined square badge. Show at most 2 genres.
 - **Badges on cards** (top-start, at most one, `--t-cap` 600, radius 8, 4/10 padding): "SOON" (surface-2) when `coming_soon`, "FREE" (good, dark ink) when `free_stream`, and "زیرنویس" / "SUB" (rgba black .7) when `persian_subtitle`. Badges in rows only; the billboard already has room for everything else.
 - **Row cards have no titles under them.** The billboard names the focused card, which keeps rows clean and posters large.
@@ -328,6 +329,7 @@ y 1036 │  next row header peeks (scroll affordance)
   - Plot `--t-body-l` text-2, 4-line clamp (`-webkit-line-clamp`, supported).
   - Buttons (y≈ 700): **Play** or **Resume S2·E5** (primary), **Episodes** (series only), **Trailer** (only if a field exists, otherwise omit), followed by icon-only Watchlist (eye) and Favorite (heart) toggles for signed-in users. Filled icons indicate membership; their labels appear while focused.
   - Cast: one line of text-3 `--t-cap`, "Cast: A, B, C…" (not focusable).
+  - Spacing is the billboard's (8 / 8 / 16 / 16 / 32), then 24 above the cast line.
 - **Back** goes to the previous screen and restores focus. The stage stays (no crossfade), so the return is instant and seamless.
 
 ### 9.5 Seasons and episodes (series)
@@ -352,7 +354,7 @@ y 1036 │  next row header peeks (scroll affordance)
     - Persian: 8 columns, ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی plus ۰–۹ (6 rows).
     - Function row, full-width keys: **Space** (wide), **⌫**, **Clear**, **EN / فا**, **🎤** (focuses the hidden native input for the Samsung IME or voice, if available).
     - The keyboard layout follows the UI language by default, and the toggle switches it. Keep keys LTR-ordered for English and RTL-ordered for Persian.
-- Hint under the grid (`--t-cap` text-3): "◀ ▶ ▲ ▼ to type · Right to results". In RTL, read Left.
+- Hint 32px under the keyboard (`--t-cap` text-3): "◀ ▶ ▲ ▼ to type · Right to results". In RTL, read Left. It lives inside the keyboard block, so it follows either layout's height.
 - **Results** (x = --start + 620 + 64 → end): a "Top results" header (`--t-m`), then a poster grid of 5 columns, 180x270, gap 24/40. The title is under each card (`--t-cap`, 1 line, text-2; text-1 when focused).
   - Live search runs 500ms after the last key, keeping the current seq guard. On result change, the grid crossfades: old opacity →0 over 120ms, new cards fade in with a 15ms stagger, capped at 12 animated cards.
   - The results grid scrolls by `translateY` to keep the focused row at y=300.
@@ -386,7 +388,7 @@ y 1036 │  next row header peeks (scroll affordance)
 OSD states: **hidden** → **peek** (any key: top and bottom chrome, auto-hide after 4 s while playing) → **paused** (chrome stays, plus a center glyph).
 
 **Top chrome:** a static gradient band, 240px tall, from `rgba(0,0,0,.7)` to 0.
-- At x=96, y=64: the title (`--t-l` 700). Below it, the episode line "S2 · E5 — Episode title" (`--t-body` text-2).
+- At x=96, y=64: the title (`--t-l` 700). 8px below it, the episode line "S2 · E5 — Episode title" (`--t-body` text-2).
 - At the end edge: a clock (`--t-body` tabular, text-2).
 
 **Bottom chrome:** a static gradient band, 380px tall, from `rgba(0,0,0,.85)` to 0.
@@ -400,7 +402,7 @@ OSD states: **hidden** → **peek** (any key: top and bottom chrome, auto-hide a
   - A **time bubble** floats above the thumb: a `--surface` pill, 6/16 padding, showing the target time in `--t-body-l` 600 tabular. It is positioned with `translateX`, and the delta "+30s" sits in accent beside it.
   - The played fill previews the target position.
   - It commits after a 700ms idle (existing logic).
-- **Hint line** at y=1010 (`--t-cap` text-3): "▲ Audio & subtitles · OK Play/Pause · ▼ Episodes" (series only).
+- **Hint line** on the times' row, centred between them, inside the safe area (`--t-cap` text-3): "▲ Audio & subtitles · OK Play/Pause · ▼ Episodes" (series only).
 
 **Center glyph** on play and pause: a 140px circle `rgba(0,0,0,.45)` with a 64px play or pause icon. It animates `scale(.85)→1` with opacity 0→1→0 over 600ms. When paused, it stays visible at opacity .9.
 
