@@ -31,6 +31,27 @@
   ui.pill = function (text, fn, cur) {
     var b = el('button', 'pill f fl' + (cur ? ' cur' : ''), text); b.onclick = fn; return b;
   };
+  // Connected tabs on one track: the current tab is highlighted and an accent bar glides under its label.
+  // items [[key, label]]; onPick(key) runs when OK picks another tab. Returns { el, tabs, current() }.
+  ui.tabs = function (items, cur, onPick) {
+    var box = el('div', 'seg'), bar = el('i', 'seg-bar');
+    var tabs = items.map(function (it) {
+      var t = el('div', 'seg-b f fl'); t._k = it[0]; t.appendChild(el('span', '', it[1]));
+      t.onclick = function () { if (it[0] !== cur) { cur = it[0]; paint(); onPick(cur); } };
+      box.appendChild(t); return t;
+    });
+    box.appendChild(bar);
+    function current() { for (var i = 0; i < tabs.length; i++) if (tabs[i]._k === cur) return tabs[i]; return tabs[0]; }
+    function placeBar() {
+      var t = current(), label = t.firstChild;
+      bar.style.transform = 'translateX(' + (t.offsetLeft + label.offsetLeft) + 'px) scaleX(' + label.offsetWidth / 100 + ')';
+    }
+    function paint() { tabs.forEach(function (t) { t.classList.toggle('cur', t._k === cur); }); placeBar(); }
+    paint();
+    // measured once the caller has put the tabs on the page; the first placement does not glide in
+    requestAnimationFrame(function () { placeBar(); void box.offsetWidth; box.classList.add('ready'); });
+    return { el: box, tabs: tabs, current: current };
+  };
   ui.clock = function () {
     var c = el('div', 'clock tab');
     function tick() { var d = new Date(), h = d.getHours(), m = d.getMinutes(); c.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }

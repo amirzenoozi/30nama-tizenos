@@ -1139,22 +1139,22 @@
     return { destroy: function () { dead = true; if (tWin) tWin.off(); } };
   };
 
-  var SORTS = [['date', 'newest'], ['favorite', 'popular'], ['update', 'updated']];
+  // the orderby values the archive action honours; it ignores the website's others (id, imdb, user_rate) and returns its default order
+  var SORTS = [['all', 'sortAll'], ['update', 'sortUpdated'], ['favorite', 'sortPopular'], ['year', 'sortYear']];
   function pagedGrid(root, o, restore) {
-    var dead = false, page = 1, pages = 1, loading = false, total = 0, cells = [], skels = [], tab = (restore && restore.tab) || o.tabs[0][0], wantIdx = restore && restore.idx || 0, restoring = !!(restore && restore.idx > 0), gen = 0, COLS = 7;
+    var dead = false, page = 1, pages = 1, loading = false, total = 0, cells = [], skels = [], tab = knownTab(restore && restore.tab), wantIdx = restore && restore.idx || 0, restoring = !!(restore && restore.idx > 0), gen = 0, COLS = 7;
     root.classList.add('archive', 'gridpage'); N.stage.dim(0.72);
     var box = el('div', 'arch'); root.appendChild(box);
     var head = el('div', 'head ah'); head.textContent = o.title(); var cnt = el('small', 'tab', ''); head.appendChild(cnt); box.appendChild(head);
     var sorts = el('div', 'sorts head'); box.appendChild(sorts);
+    var tabs = ui.tabs(o.tabs.map(function (s) { return [s[0], N.t(s[1])]; }), tab, function (k) { tab = k; reset(); });
+    tabs.tabs.forEach(function (t) { t.onnav = sortNav; }); sorts.appendChild(tabs.el);
     var grid = el('div', 'ggrid'); box.appendChild(grid);
     box.reveal = function (e) { var ty = ui.vscroll(box, e._cell || e, 260); box.classList.toggle('scrolled', ty < 0); };
-    o.tabs.forEach(function (s) {
-      var p = ui.pill(N.t(s[1]), function () { if (tab === s[0]) return; tab = s[0]; paint(); reset(); }, tab === s[0]); p._k = s[0]; sorts.appendChild(p);
-      p.onnav = function (dir) { if (dir === 'down') return cells[0] ? cells[0].card : true; if (dir === 'up') return true; return false; };
-    });
-    if (o.extra) { var xp = ui.pill(o.extra[0], o.extra[1], false); xp.onnav = sorts.firstChild.onnav; sorts.appendChild(xp); }
+    if (o.extra) { var xp = ui.pill(o.extra[0], o.extra[1], false); xp.onnav = sortNav; sorts.appendChild(xp); }
+    function knownTab(k) { return o.tabs.some(function (s) { return s[0] === k; }) ? k : o.tabs[0][0]; }
+    function sortNav(dir) { if (dir === 'down') return cells[0] ? cells[0].card : true; if (dir === 'up') return true; return false; }
     var gWin = deferWin(function (row) { for (var k = Math.max(0, (row - 1) * COLS); k < Math.min(cells.length, (row + 3) * COLS); k++) ui.load(cells[k].card); });
-    function paint() { for (var i = 0; i < sorts.children.length; i++) sorts.children[i].classList.toggle('cur', sorts.children[i]._k === tab); }
     function addSkels(n) { for (var i = 0; i < n; i++) { var c = el('div', 'gcell'); c.appendChild(ui.skelCard('grid')); skels.push(c); grid.appendChild(c); } }
     function clearSkels() { skels.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); }); skels = []; }
     function reset() {
@@ -1173,7 +1173,7 @@
           c.onclick = function () { N.go('details', { id: p.id }); };
           c.onnav = function (dir) {
             return ui.gridNav(cells.map(function (it) { return it.card; }), idx, COLS, dir, function (edge) {
-              if (edge === 'up') return sorts.firstChild;
+              if (edge === 'up') return tabs.current();
               if ((edge === 'left' || edge === 'right') && ui.step(edge) < 0) N.rail.enter();
               return true;
             });
@@ -1191,10 +1191,10 @@
           empty.appendChild(el('div', 'hint', N.t('emptyHint'))); grid.appendChild(empty);
         }
         for (var k = 0; k < Math.min(cells.length, 3 * COLS); k++) ui.load(cells[k].card);
-        if (first && !restoring) N.nav.focus(cells[0] ? cells[0].card : sorts.firstChild, true);
+        if (first && !restoring) N.nav.focus(cells[0] ? cells[0].card : tabs.current(), true);
         if (restoring) {
           if (wantIdx < cells.length) { restoring = false; instant(root, function () { N.nav.focus(cells[wantIdx].card); }); }
-          else if (page < pages) { page++; load(); } else { restoring = false; N.nav.focus(cells[0] ? cells[0].card : sorts.firstChild, true); }
+          else if (page < pages) { page++; load(); } else { restoring = false; N.nav.focus(cells[0] ? cells[0].card : tabs.current(), true); }
         }
       }).catch(function (e) { if (!dead && my === gen) { loading = false; clearSkels(); if (!cells.length) errorView(root, e, function () { o.retry(); }); } });
     }

@@ -148,6 +148,11 @@ html[dir=rtl] .btn.io .io-label{left:auto;right:50%}
 .pill.cur::after{content:"";position:absolute;left:28px;right:28px;bottom:7px;height:3px;border-radius:2px;background:var(--accent);z-index:1}
 html[dir=rtl] .pill.cur::after{right:28px;left:28px}
 .pill.focus.cur::after{background:var(--focus-ink)}
+.seg{position:relative;display:flex;gap:8px;padding:4px;border-radius:20px;background:rgba(255,255,255,.08)}
+.seg-b{height:56px;display:flex;align-items:center;padding-left:28px;padding-right:28px;border-radius:var(--r-tile);color:var(--text-2);font-size:var(--t-body);font-weight:600;white-space:nowrap}
+.seg-b.cur{color:var(--text-1);background:rgba(255,255,255,.14)}
+.seg-bar{position:absolute;left:0;bottom:11px;width:100px;height:3px;border-radius:2px;background:var(--accent);transform-origin:0 0;pointer-events:none;z-index:1}
+.seg.ready .seg-bar{transition:transform var(--d-move) var(--e-emph)}
 .row-gap>*+*{margin-left:12px}
 html[dir=rtl] .row-gap>*+*{margin-left:0;margin-right:12px}
 
@@ -437,10 +442,10 @@ html[dir=rtl] .nores{left:auto;right:6px}
 html[dir=rtl] .arch .ah{left:auto;right:var(--start)}
 .arch .ah small{font-size:var(--t-body);font-weight:400;color:var(--text-2);margin-left:20px}
 html[dir=rtl] .arch .ah small{margin-left:0;margin-right:20px}
-.arch .sorts{position:absolute;top:66px;right:96px;display:flex}
+.arch .sorts{position:absolute;top:62px;right:96px;display:flex;align-items:center}
 html[dir=rtl] .arch .sorts{right:auto;left:96px}
-.arch .sorts .pill+.pill{margin-left:12px}
-html[dir=rtl] .arch .sorts .pill+.pill{margin-left:0;margin-right:12px}
+.arch .sorts>*+*{margin-left:12px}
+html[dir=rtl] .arch .sorts>*+*{margin-left:0;margin-right:12px}
 .arch .head{transition:opacity 240ms var(--e-out)}
 .arch.scrolled .head{opacity:0}
 .cats{position:relative;margin-top:190px;margin-left:var(--start);width:1640px;display:flex;flex-wrap:wrap}
