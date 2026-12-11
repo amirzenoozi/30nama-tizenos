@@ -1325,8 +1325,17 @@
     var rows = {};
     function fmtExpire(v) {
       if (v === undefined || v === null || v === '') return N.t('unknown');
+      if (typeof v === 'object') return fmtExpireDates(v);
       if (typeof v === 'number' || /^\d{9,13}$/.test(String(v))) { var n = Number(v); if (n < 1e11) n *= 1000; var d = new Date(n); return isNaN(d.getTime()) ? String(v) : d.toISOString().slice(0, 10); }
       return String(v);
+    }
+    // v: {days, g: Gregorian 'YYYY-MM-DD hh:mm:ss', j: the same in the Persian calendar, Persian digits}
+    function fmtExpireDates(v) {
+      var date = String((N.lang === 'fa' && v.j) || v.g || '').split(' ')[0];
+      if (N.lang === 'fa') date = date.replace(/-/g, '/');
+      var left = v.days > 0 ? v.days + ' ' + N.t(v.days === 1 ? 'dayLeft' : 'daysLeft') : '';
+      if (!date) return left || N.t('unknown');
+      return left ? date + ' (' + left + ')' : date;
     }
     // option row. opts: values [{v,label}], get(), set(v); clamp: arrows stop at the ends instead of wrapping (sliders)
     function opt(label, values, get, set, clamp) {
