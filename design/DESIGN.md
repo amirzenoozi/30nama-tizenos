@@ -291,8 +291,8 @@ y  150 │  Billboard (x=--start, width 860)
        │    meta      --t-body text-2: [IMDb 7.8] · 2024 · 2h 10m · [16+] · Drama, Thriller
        │    plot      --t-body-l text-2, 3-line clamp, max-width 820
 y  600 ├─ rows viewport (clips at y=600 via the row opacity rule, not overflow)
-y  640 │  FOCUS LINE: the focused row's header top is always here
-       │  header --t-m 700 (48 incl. gap) + cards 300 → bottom 988
+y  624 │  FOCUS LINE: the focused row's header top is always here
+       │  header --t-m 700 (48) + 32 gap + cards 300 → bottom 1004
 y 1036 │  next row header peeks (scroll affordance)
 ```
 - **Billboard spacing** (shared with Details, 8px grid): eyebrow → title 8, title → subtitle 8, → meta 16, meta → plot 16, plot → buttons 32, buttons → dots 32. The column is bottom-anchored, so extra lines grow it upward and the buttons never move.
@@ -315,7 +315,7 @@ y 1036 │  next row header peeks (scroll affordance)
 - **Top 10:** each card is 300 wide. A rank numeral (Vz 800, 260px, line-height .8, `color:transparent; -webkit-text-stroke:3px rgba(244,241,234,.35)`) sits behind the poster's start edge. The poster overlaps the numeral's end side by 40px. On focus, the numeral stroke goes to text-1 via opacity: swap two stacked numerals and fade between them.
 - **Start-anchored tracks:** the focused card is always at x=`--start` (184). The track is `translateX(calc(var(--dir) * (184 - cardOffset)))`, clamped so the last card's end edge never passes 1920-96. Cards before the focused one slide off under the rail.
 - **Each row remembers its index.** Because the remembered card is always at x=184, the existing geometric Up/Down nav naturally lands on it. Only Left at index 0 enters the rail.
-- **Vertical:** the rows container is `translateY(640 - row.offsetTop)`. Rows above the focused one get `.past`, which sets opacity 0 so they never overlap the billboard. The focused row header goes to text-1, others to text-2.
+- **Vertical:** the rows container is `translateY(624 - row.offsetTop)`. Rows above the focused one get `.past`, which sets opacity 0 so they never overlap the billboard. The focused row header goes to text-1, others to text-2.
 - **Focus flow:** each focus change on a card triggers (1) the billboard text swap and (2) the debounced stage swap. Both are suppressed in fast mode.
 - **Guest note:** below the last row, a one-line `--t-body` text-2 message, "Sign in to stream and continue watching", with a **Sign in** button.
 
