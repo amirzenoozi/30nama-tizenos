@@ -591,7 +591,7 @@ html[dir=rtl] .modal .btn+.btn{margin-left:0;margin-right:0}
 .p-bot{position:absolute;left:0;bottom:0;width:1920px;height:380px;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}
 #osd-title{position:absolute;top:64px;left:96px;font-size:var(--t-l);font-weight:700;max-width:1300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[dir=rtl] #osd-title{left:auto;right:96px}
-#osd-sub{position:absolute;top:122px;left:96px;font-size:var(--t-body);color:var(--text-2);max-width:1300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#osd-sub{position:absolute;top:134px;left:96px;font-size:var(--t-body);color:var(--text-2);max-width:1300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[dir=rtl] #osd-sub{left:auto;right:96px}
 #osd-clock{position:absolute;top:70px;right:96px;font-size:var(--t-body);color:var(--text-2);font-variant-numeric:tabular-nums}
 html[dir=rtl] #osd-clock{right:auto;left:96px}
@@ -613,7 +613,7 @@ html[dir=rtl] #scrub .bubble em{margin-left:0;margin-right:10px}
 #osd-time span{position:absolute;top:0}
 #osd-t1{left:0}
 #osd-t2{right:0}
-#osd-hint{position:absolute;top:1010px;left:96px;width:1728px;font-size:var(--t-cap);color:var(--text-2);text-align:center}
+#osd-hint{position:absolute;top:960px;left:96px;width:1728px;font-size:var(--t-cap);color:var(--text-2);text-align:center}
 #pglyph{position:absolute;left:890px;top:470px;width:140px;height:140px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;opacity:0;z-index:5;pointer-events:none}
 #pglyph .ico{font-size:64px}
 #pglyph.pulse{animation:glyph 600ms var(--e-out) forwards}
