@@ -1212,7 +1212,7 @@
       fetch: function (sort, page) { return N.api.cached('archive', arch(sort, page), N.api.P.list); },
       hot: function (sort, page) { return N.api.fresh('archive', arch(sort, page), N.api.P.list); },
       retry: function () { N.go('archive', params, { replace: true }); }
-    }, restore && { idx: restore.idx, tab: restore.sort });
+    }, restore);
   }
 
   S.mylist = function (root, params, restore) {
