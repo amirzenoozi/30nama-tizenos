@@ -356,7 +356,7 @@
     P.vTok = null;
     $('osd-title').textContent = N.title(P.post);
     $('osd-sub').textContent = seriesLine(item, i);
-    $('osd-hint').textContent = P.items.length > 1 ? N.t('hintPlayerEps') : N.t('hintPlayer');
+    ui.setHint($('osd-hint'), P.items.length > 1 ? N.t('hintPlayerEps') : N.t('hintPlayer'));
     var start = 0, info = item.info || {};
     if (P.resume && (P.resume.idx === i || (info.file_id !== undefined && String(P.resume.file_id) === String(info.file_id)))) start = Number(P.resume.time) || 0;
     P.resume = null;
@@ -511,7 +511,7 @@
   P.skipFocus = false;
   P.showSkip = function (label) {
     var b = $('skip-btn'), txt = P.skipFocus ? 'OK  \u00b7  ' + label + '  \u23ed' : '\u25b2  ' + label;
-    if (b._l !== txt) { b._l = txt; b.textContent = txt; }
+    if (b._l !== txt) { b._l = txt; ui.setHint(b, txt); }
     b.classList.toggle('focus', P.skipFocus); b.classList.add('show');
   };
   P.hideSkip = function () { P.skipFocus = false; var b = $('skip-btn'); b.classList.remove('show', 'focus'); b._l = null; P.skip = null; };
@@ -603,12 +603,17 @@
         });
       };
     }
+    function stepValue() {
+      var box = N.el('span', 'v'), text = N.el('span', ''), arrows = ui.stepArrows();
+      box.appendChild(arrows[0]); box.appendChild(text); box.appendChild(arrows[1]);
+      return { box: box, text: text };
+    }
     function stepRow(label, list, get, set, wrap) {
-      var r = N.el('div', 'opt f fl sync'), val = N.el('span', 'v');
+      var r = N.el('div', 'opt f fl sync'), val = stepValue();
       var idx = function () { var c = get(); for (var i = 0; i < list.length; i++) if (list[i].v === c) return i; return 0; };
-      var paint = function () { val.textContent = '‹ ' + list[idx()].label + ' ›'; };
+      var paint = function () { val.text.textContent = list[idx()].label; };
       var go = function (d) { var i = idx(), j = wrap ? (i + d + list.length) % list.length : Math.max(0, Math.min(list.length - 1, i + d)); if (j !== i) { set(list[j].v); paint(); } };
-      r.appendChild(N.ui.icon('check')); r.appendChild(N.el('span', '', label)); r.appendChild(val); paint();
+      r.appendChild(N.ui.icon('check')); r.appendChild(N.el('span', '', label)); r.appendChild(val.box); paint();
       r.onnav = function (dir) { if (dir === 'left' || dir === 'right') { go(ui.step(dir)); return true; } return false; };
       r.onclick = function () { go(1); };
       w.appendChild(r);
@@ -632,9 +637,9 @@
     tab('subs', 'cc', N.t('subtitles'), function () {
       subFill();
       if (P.subLang === 'off') return;
-      var r = N.el('div', 'opt f fl sync'), val = N.el('span', 'v');
-      var paint = function () { var v = P.subOffV || 0; val.textContent = '\u2039 ' + (v > 0 ? '+' : '') + v.toFixed(1) + 's \u203a'; };
-      r.appendChild(N.ui.icon('check')); r.appendChild(N.el('span', '', N.t('subSync'))); r.appendChild(val); paint();
+      var r = N.el('div', 'opt f fl sync'), val = stepValue();
+      var paint = function () { var v = P.subOffV || 0; val.text.textContent = (v > 0 ? '+' : '') + v.toFixed(1) + 's'; };
+      r.appendChild(N.ui.icon('check')); r.appendChild(N.el('span', '', N.t('subSync'))); r.appendChild(val.box); paint();
       r.onnav = function (dir) { if (dir === 'left' || dir === 'right') { P.setSubOff((P.subOffV || 0) + 0.5 * ui.step(dir)); paint(); return true; } return false; };
       r.onclick = function () { P.setSubOff(0); paint(); };
       w.appendChild(r);

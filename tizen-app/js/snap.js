@@ -160,7 +160,7 @@
   S.isOpen = function () { return !!M; };
 
   function freeFrames() { if (M && M.frames) M.frames.forEach(function (f) { try { f.bmp.close(); } catch (e) {} }); }
-  function status(txt) { M.info.textContent = txt; }
+  function status(txt) { N.ui.setHint(M.info, txt); }
   function draw() {
     M.el.classList.add('ready');
     var f = M.frames[M.idx], cv = M.cv, g = cv.getContext('2d'), w = f.bmp.width, h = f.bmp.height, s = Math.min(1920 / w, 1080 / h);
