@@ -460,8 +460,8 @@ html[dir=rtl] .tiles{margin-left:0;margin-right:var(--start)}
 html[dir=rtl] .tiles .card{margin-right:0;margin-left:24px}
 .ggrid{position:absolute;top:250px;left:var(--start);width:1700px;display:flex;flex-wrap:wrap}
 html[dir=rtl] .ggrid{left:auto;right:var(--start)}
-.ggrid .gcell{margin-right:32px;margin-bottom:42px}
-html[dir=rtl] .ggrid .gcell{margin-right:0;margin-left:32px}
+.ggrid .gcell{margin-right:40px;margin-bottom:42px}
+html[dir=rtl] .ggrid .gcell{margin-right:0;margin-left:40px}
 .person-arch .ggrid{top:660px}
 .person-hero{position:absolute;inset-block-start:150px;inset-inline-start:var(--start);width:900px;transition:opacity 240ms var(--e-out)}
 .person-eyebrow{height:32px;font-size:var(--t-cap);font-weight:500;line-height:32px;color:var(--accent)}

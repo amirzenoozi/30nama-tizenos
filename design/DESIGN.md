@@ -371,7 +371,7 @@ y 1036 │  next row header peeks (scroll affordance)
 - **Grid page** (slug):
   - Header row: the title (`--t-xl`), a result count (text-3), and the **sort tabs** aligned to the end: All · Recently updated · Most popular · Release year, mapped to `orderby` `all` / `update` / `favorite` / `year`. These are the website's sorts that the `archive` action honours; it ignores the website's newest (`id`), IMDb and 30nama-user-rating sorts, which come from a different backend.
   - **Connected tabs** (`ui.tabs`, also used by My list's Watchlist / Favorites): one track (radius 20, `rgba(255,255,255,.08)`, 4px padding) holding 56px tabs (radius `--r-tile`, 8px apart). The current tab has a `rgba(255,255,255,.14)` fill and text-1; a 3px accent bar sits under its label and glides to the newly picked tab (`translateX` + `scaleX`, `--d-move`). Focus is the usual white pill. Up from the grid returns to the current tab. Extra actions (My list's Photos) stay separate pills after the track.
-  - Grid: 7 columns of 200x300 posters, gap 32 horizontal / 56 vertical, with the title under each card.
+  - Grid: 7 columns of 200x300 posters, gap 40 horizontal / 56 vertical, with the title under each card. The 7th column ends at 1920-96, the end edge of the sort tabs.
   - Vertical scroll by `translateY` keeps the focused row at y=260. The header slides up and fades with the first scroll.
   - **Paging:** when focus reaches the second-to-last loaded row, fetch the next page. Append skeleton cards immediately and replace them as data arrives. Never reset focus.
 - `.stage-dim` .72 for both pages.
