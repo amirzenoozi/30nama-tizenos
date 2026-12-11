@@ -963,8 +963,7 @@
     var mic = key(ui.icon('mic'), 'qmic', function () { hid.value = q; N.nav.focus(hid); }), micBelow = null;
     panel.appendChild(mic);
     var kb = el('div', 'kb ' + kbLang), grid = el('div', 'grid'), fn = el('div', 'fn');
-    kb.appendChild(grid); kb.appendChild(fn); panel.appendChild(kb);
-    panel.appendChild(el('div', 'kb-hint', N.t('kbHint')));
+    kb.appendChild(grid); kb.appendChild(fn); kb.appendChild(el('div', 'kb-hint', N.t('kbHint'))); panel.appendChild(kb);
     var hid = el('input'); hid.type = 'text'; hid.setAttribute('autocomplete', 'off'); hid.style.cssText = 'position:absolute;left:-2000px;top:0;width:10px;height:10px';
     root.appendChild(hid);
 
