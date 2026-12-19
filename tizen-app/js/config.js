@@ -12,6 +12,8 @@ N.config = {
   // WEBTV key verified live (platform "WebTV"); ANDROIDTV key kept as fallback.
   apiKeys: ['83hRzBabjDnuv9SmV2GFaftpxjhZSHXYe7UnBuX5DdANdpzPvXu46jvKZHPb97As', 'VdapnkLG9EHsSmF8yeKcb4253RAuN6YX'],
   version: '1.0.0',
+  // The website's API, the only one that lists the collections a title belongs to. The key is the public one the website itself ships.
+  siteApi: { host: 'https://interface.30nama.com/api/v1', key: 'YygufGCvFgYR3g9sjD92Ct5ZSx7SJs4JXpuCeTS24nWAszaL4u3qCDZRULpejmzF', platform: 'Website' },
   // TMDB v4 "API Read Access Token" (Bearer) or v3 API Key. Keep empty here; js/tmdb-token.js or localStorage 'tmdbToken' (set from Settings) overrides. Empty = TMDB features off.
   tmdbToken: '',
   qrBase: 'https://30nama.com/auth/',

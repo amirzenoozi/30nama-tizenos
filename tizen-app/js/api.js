@@ -468,6 +468,63 @@
   function mix(base, extra) { var o = {}, k; for (k in base) o[k] = base[k]; for (k in extra) o[k] = extra[k]; return o; }
   api.single = function (id, extra) { return api.cached('single', { post_id: id }, extra ? mix(api.P.single, extra) : api.P.single); };
 
+  /* ---------- website API: collections ----------
+     Only the website's API has collections. Its `single` is the whole web page (~250 KB), so just the collections are kept.
+     Results live in memory, with posts reshaped like this API's posts so cards and Details can use them; failures are not cached. */
+  var siteCache = {}, SITE_TTL = 10 * MIN;
+  function siteCall(path) {
+    var s = C.siteApi;
+    return timeout(fetch(N.proxied(s.host + '/action/' + path), { method: 'POST', headers: { 'c-api-key': s.key, 'c-platform': s.platform } }), 20000, path)
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.success) throw new Error((j && j.msg) || 'error'); return j.result; });
+  }
+  function siteCached(path, shape) {
+    var hit = siteCache[path];
+    if (hit && Date.now() - hit.t < SITE_TTL) return hit.p;
+    var p = siteCall(path).then(shape);
+    siteCache[path] = { t: Date.now(), p: p };
+    p.catch(function () { if (siteCache[path] && siteCache[path].p === p) delete siteCache[path]; });
+    return p;
+  }
+  function positiveInt(v, what) {
+    var k = String(v);
+    if (!/^[1-9]\d*$/.test(k)) throw new Error('bad ' + what);
+    return k;
+  }
+  function sitePost(p) {
+    var im = p.image || {}, po = im.poster || {};
+    return {
+      id: p.id,
+      title: { english: p.title || '', local: p.persian_title || null },
+      image: { poster: { webp: { medium: po.medium_webp, large: po.large_webp }, jpg: { medium: po.medium, large: po.large } }, cover: { webp: im.cover_webp, jpg: im.cover } },
+      options: { is_series: !!p.is_series, coming_soon: !!p.coming_soon, free_stream: !!p.free_stream, persian_subtitle: !!p.persian_subtitle }
+    };
+  }
+  function siteCollections(r) {
+    return ((r && r.collections) || []).map(function (c) { return { id: c.id, name: c.name || '', posts: (c.posts || []).map(sitePost) }; })
+      .filter(function (c) { return c.posts.length > 0; });
+  }
+  function siteCollectionPage(r) {
+    var items = ((r && r.collections) || []).map(function (c) { return { id: c.id, name: c.name || '', count: c.itmes || 0 }; }); // "itmes" is the API's spelling
+    return { items: items, pages: (r && r.pages) || 1 };
+  }
+  function siteCollection(r) {
+    var posts = ((r && r.posts) || []).map(sitePost);
+    return { name: (r && r.name) || '', posts: posts, total: posts.length, pages: 1 };
+  }
+  // the collections a title belongs to: [{id, name, posts}], empty when it is in none
+  api.collections = function (postId) {
+    try { return siteCached('single/id/' + positiveInt(postId, 'post id'), siteCollections); } catch (e) { return Promise.reject(e); }
+  };
+  // one page (24, A to Z) of every collection: {items: [{id, name, count}], pages}
+  api.collectionList = function (page) {
+    try { return siteCached('collection/page/' + positiveInt(page, 'page'), siteCollectionPage); } catch (e) { return Promise.reject(e); }
+  };
+  // all titles of one collection, in one response: {name, posts, total, pages: 1}
+  api.collection = function (id) {
+    try { return siteCached('collection/id/' + positiveInt(id, 'collection id'), siteCollection); } catch (e) { return Promise.reject(e); }
+  };
+
   /* ---------- prefetch ----------
      A poster that rests under focus (~400 ms, not while the key repeats) gets its `single` and cover image warmed, so opening Details is instant.
      At most one prefetch runs at a time (the latest wait-listed one wins), only when the request queue is idle, never stream/download. */

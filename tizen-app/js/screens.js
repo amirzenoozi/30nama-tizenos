@@ -705,10 +705,37 @@
         var m = { 'Returning Series': 'در حال پخش', 'Ended': 'پایان‌یافته', 'Canceled': 'لغو شده', 'In Production': 'در حال تولید', 'Planned': 'برنامه‌ریزی‌شده', 'Pilot': 'پایلوت' };
         return m[s] || s;
       }
+      function xHost() {
+        if (xEl) return xEl;
+        xEl = el('div', 'd-x'); xEl.appendChild(el('div', 'd-x-bg')); xEl.onnav = xNav; dpage.appendChild(xEl);
+        current.focusState = function () {
+          var c = N.nav.cur;
+          return c && c._xRow ? { row: c._xRow, idx: c._xIndex } : {};
+        };
+        return xEl;
+      }
+      // rows arrive from separate requests in any order; they are always shown in this order (key prefix before ':')
+      var X_ORDER = ['col', 'cast', 'crew', 'rev', 'rec'];
+      function xRank(key) { return X_ORDER.indexOf(key.split(':')[0]); }
       function xRowAdd(key, title, height) {
         var row = el('div', 'hrow'), hd = el('div', 'hrow-h', title), tr = el('div', 'track'), r = { key: key, el: row, tr: tr, cs: [], ws: [], mem: 0 };
         row.style.height = height + 'px'; row.appendChild(hd); row.appendChild(tr);
-        xRows.push(r); xEl.appendChild(row); return r;
+        var at = 0;
+        while (at < xRows.length && xRank(xRows[at].key) <= xRank(key)) at++;
+        xHost().insertBefore(row, xRows[at] ? xRows[at].el : null);
+        xRows.splice(at, 0, r); keepFocusedRowInView(); return r;
+      }
+      // a row added above the focused one pushes it down: scroll it back to where it was
+      function keepFocusedRowInView() {
+        var cur = N.nav.cur;
+        if (!xOn || !cur || !cur._xRow) return;
+        var r = xRows.filter(function (x) { return x.key === cur._xRow; })[0];
+        if (r) ui.vscroll(dpage, r.el, 250);
+      }
+      function xRestore() {
+        if (!restore || !restore.row) return;
+        var r = xRows.filter(function (x) { return x.key === restore.row; })[0], c = r && r.cs[restore.idx];
+        if (c) { restore = null; N.nav.focus(c, true); }
       }
       function xCard(r, c, w) {
         var i = r.cs.length;
@@ -799,7 +826,6 @@
             ci.src = cv;
           }
         }
-        xEl = el('div', 'd-x'); xEl.appendChild(el('div', 'd-x-bg')); xEl.onnav = xNav; dpage.appendChild(xEl);
         if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 380); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
         if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 380); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
         if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 404); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
@@ -820,20 +846,22 @@
             });
           });
         }
-        if (restore && restore.row) {
-          var restoreRow = restore.row, restoreIdx = restore.idx;
-          for (var ri = 0; ri < xRows.length; ri++) {
-            var row = xRows[ri];
-            if (row.key === restoreRow && row.cs[restoreIdx]) {
-              restore = null; N.nav.focus(row.cs[restoreIdx], true); break;
-            }
-          }
-        }
-        current.focusState = function () {
-          var c = N.nav.cur;
-          return c && c._xRow ? { row: c._xRow, idx: c._xIndex } : {};
-        };
+        xRestore();
       }
+      function collectionCard(r, p) {
+        var c = ui.card(p, 'poster');
+        if (String(p.id) !== String(post.id)) c.onclick = function () { N.go('details', { id: p.id }); };
+        xCard(r, c, 200); ui.load(c);
+      }
+      function paintCollections(cols) {
+        cols.forEach(function (cl) {
+          var r = xRowAdd('col:' + cl.id, N.t('collection') + ': ' + cl.name, 412);
+          cl.posts.forEach(function (p) { collectionCard(r, p); });
+        });
+        xRestore();
+      }
+      // optional extra: while loading or after a failure the page simply has no collection rows
+      N.api.collections(post.id).then(function (cols) { if (!dead && cols.length) paintCollections(cols); }).catch(function () {});
       if (tmOn) N.tmdb.details(post).then(function (d) { if (!dead && d) paintTmdb(d); }).catch(function () {});
       current.onPlayerClosed = function () {
         var last = N.player.last;
@@ -1112,6 +1140,8 @@
   /* ================= Archive ================= */
   S.archive = function (root, params, restore) {
     if (params && params.slug) return archiveList(root, params, restore);
+    if (params && params.collection) return collectionTitles(root, params, restore);
+    if (params && params.collections) return collectionList(root, restore);
     var dead = false, tWin = null;
     root.classList.add('archive'); N.stage.dim(0.72);
     var box = el('div', 'arch'); root.appendChild(box);
@@ -1124,13 +1154,14 @@
       (m.categories || []).forEach(function (c) { cats.appendChild(ui.pill(c.name, function () { N.go('archive', { slug: c.slug, name: c.name }); }, false)); });
       box.appendChild(el('div', 'sec-h', N.t('genres')));
       var tiles = el('div', 'tiles'); box.appendChild(tiles);
-      var all = [];
+      var all = [collectionsTile()];
+      tiles.appendChild(all[0]);
       tWin = deferWin(function (i) { for (var k = Math.max(0, i - 4); k < Math.min(all.length, i + 12); k++) ui.load(all[k]); });
       (m.genres || []).forEach(function (g, i) {
         var im = g.image || {}, u = (im.webp && (im.webp.full || im.webp.thumb)) || (im.jpg && (im.jpg.full || im.jpg.thumb)) || '';
         var c = ui.card({ id: g.id, title: { english: g.name } }, 'tile', { image: u, name: g.name, count: g.count });
         c.onclick = function () { N.go('archive', { slug: g.slug, name: g.name }); };
-        c.onfocus2 = function () { tWin.run(i); };
+        c.onfocus2 = function () { tWin.run(i + 1); };
         tiles.appendChild(c); all.push(c); if (i < 8) ui.load(c);
       });
       N.nav.focus(cats.firstChild, true);
@@ -1141,25 +1172,58 @@
 
   // the orderby values the archive action honours; it ignores the website's others (id, imdb, user_rate) and returns its default order
   var SORTS = [['all', 'sortAll'], ['update', 'sortUpdated'], ['favorite', 'sortPopular'], ['year', 'sortYear']];
+  // the default grid cell: a poster with its title under it, opening Details
+  function postCell(p) {
+    var cell = ui.cell(p);
+    cell.card.onclick = function () { N.go('details', { id: p.id }); };
+    cell.card.onfocus2 = function () { N.prefetch.focus(p); };
+    return cell;
+  }
+  /* Paged grid of a list. o: title(), fetch(tab, page) -> {items or posts, pages, total}, retry(), and optionally
+     tabs [[key, label key]] (no tab row without them), hot(tab, page), empty {tab: text key}, extra [label, fn],
+     cell(item) -> element with .card (default postCell) and cols (default 7, posters). */
   function pagedGrid(root, o, restore) {
-    var dead = false, page = 1, pages = 1, loading = false, total = 0, cells = [], skels = [], tab = knownTab(restore && restore.tab), wantIdx = restore && restore.idx || 0, restoring = !!(restore && restore.idx > 0), gen = 0, COLS = 7;
+    var dead = false, page = 1, pages = 1, loading = false, total = 0, cells = [], skels = [], tabList = o.tabs || [['all', '']], tab = knownTab(restore && restore.tab), wantIdx = restore && restore.idx || 0, restoring = !!(restore && restore.idx > 0), gen = 0, COLS = o.cols || 7, makeCell = o.cell || postCell;
     root.classList.add('archive', 'gridpage'); N.stage.dim(0.72);
     var box = el('div', 'arch'); root.appendChild(box);
     var head = el('div', 'head ah'); head.textContent = o.title(); var cnt = el('small', 'tab', ''); head.appendChild(cnt); box.appendChild(head);
-    var sorts = el('div', 'sorts head'); box.appendChild(sorts);
-    var tabs = ui.tabs(o.tabs.map(function (s) { return [s[0], N.t(s[1])]; }), tab, function (k) { tab = k; reset(); });
-    tabs.tabs.forEach(function (t) { t.onnav = sortNav; }); sorts.appendChild(tabs.el);
+    var tabs = o.tabs ? sortRow() : null;
     var grid = el('div', 'ggrid'); box.appendChild(grid);
     box.reveal = function (e) { var ty = ui.vscroll(box, e._cell || e, 260); box.classList.toggle('scrolled', ty < 0); };
-    if (o.extra) { var xp = ui.pill(o.extra[0], o.extra[1], false); xp.onnav = sortNav; sorts.appendChild(xp); }
-    function knownTab(k) { return o.tabs.some(function (s) { return s[0] === k; }) ? k : o.tabs[0][0]; }
+    function sortRow() {
+      var sorts = el('div', 'sorts head'); box.appendChild(sorts);
+      var t = ui.tabs(o.tabs.map(function (s) { return [s[0], N.t(s[1])]; }), tab, function (k) { tab = k; reset(); });
+      t.tabs.forEach(function (x) { x.onnav = sortNav; }); sorts.appendChild(t.el);
+      if (o.extra) { var xp = ui.pill(o.extra[0], o.extra[1], false); xp.onnav = sortNav; sorts.appendChild(xp); }
+      return t;
+    }
+    function knownTab(k) { return tabList.some(function (s) { return s[0] === k; }) ? k : tabList[0][0]; }
     function sortNav(dir) { if (dir === 'down') return cells[0] ? cells[0].card : true; if (dir === 'up') return true; return false; }
+    function topFocus() { return tabs ? tabs.current() : true; }
+    function focusFirst() { var t = cells[0] ? cells[0].card : tabs && tabs.current(); if (t) N.nav.focus(t, true); }
     var gWin = deferWin(function (row) { for (var k = Math.max(0, (row - 1) * COLS); k < Math.min(cells.length, (row + 3) * COLS); k++) ui.load(cells[k].card); });
     function addSkels(n) { for (var i = 0; i < n; i++) { var c = el('div', 'gcell'); c.appendChild(ui.skelCard('grid')); skels.push(c); grid.appendChild(c); } }
     function clearSkels() { skels.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); }); skels = []; }
     function reset() {
       gen++; loading = false; page = 1; pages = 1; cells = []; grid.innerHTML = ''; skels = []; box.style.transition = 'none'; box._ty = null; box.style.transform = ''; void box.offsetWidth; box.style.transition = ''; box.classList.remove('scrolled');
       wantIdx = 0; restoring = false; load();
+    }
+    function addCell(item) {
+      var cell = makeCell(item), idx = cells.length, c = cell.card, onFocus = c.onfocus2;
+      c.onnav = function (dir) {
+        return ui.gridNav(cells.map(function (it) { return it.card; }), idx, COLS, dir, function (edge) {
+          if (edge === 'up') return topFocus();
+          if ((edge === 'left' || edge === 'right') && ui.step(edge) < 0) N.rail.enter();
+          return true;
+        });
+      };
+      c.onfocus2 = function () {
+        if (onFocus) onFocus();
+        var row = Math.floor(idx / COLS), rows = Math.ceil(cells.length / COLS);
+        gWin.run(row);
+        if (row >= rows - 2 && page < pages && !loading) { page++; load(); }
+      };
+      cells.push(cell); grid.appendChild(cell);
     }
     function load() {
       if (loading) return; loading = true; var my = gen; if (!(o.hot && o.hot(tab, page))) addSkels(page === 1 ? 14 : 7); // cached pages draw without a skeleton flash
@@ -1168,33 +1232,16 @@
         loading = false; clearSkels();
         var first = cells.length === 0;
         total = r.total || total; pages = r.pages || 1; if (total) cnt.textContent = Number(total).toLocaleString('en-US') + ' ' + N.t('results');
-        (r.posts || []).forEach(function (p) {
-          var cell = ui.cell(p), idx = cells.length, c = cell.card;
-          c.onclick = function () { N.go('details', { id: p.id }); };
-          c.onnav = function (dir) {
-            return ui.gridNav(cells.map(function (it) { return it.card; }), idx, COLS, dir, function (edge) {
-              if (edge === 'up') return tabs.current();
-              if ((edge === 'left' || edge === 'right') && ui.step(edge) < 0) N.rail.enter();
-              return true;
-            });
-          };
-          c.onfocus2 = function () {
-            N.prefetch.focus(p);
-            var row = Math.floor(idx / COLS), rows = Math.ceil(cells.length / COLS);
-            gWin.run(row);
-            if (row >= rows - 2 && page < pages && !loading) { page++; load(); }
-          };
-          cells.push(cell); grid.appendChild(cell);
-        });
+        (r.items || r.posts || []).forEach(addCell);
         if (first && !cells.length && o.empty) {
           var empty = el('div', 'list-empty'); empty.appendChild(el('div', 'm', N.t(o.empty[tab])));
           empty.appendChild(el('div', 'hint', N.t('emptyHint'))); grid.appendChild(empty);
         }
         for (var k = 0; k < Math.min(cells.length, 3 * COLS); k++) ui.load(cells[k].card);
-        if (first && !restoring) N.nav.focus(cells[0] ? cells[0].card : tabs.current(), true);
+        if (first && !restoring) focusFirst();
         if (restoring) {
           if (wantIdx < cells.length) { restoring = false; instant(root, function () { N.nav.focus(cells[wantIdx].card); }); }
-          else if (page < pages) { page++; load(); } else { restoring = false; N.nav.focus(cells[0] ? cells[0].card : tabs.current(), true); }
+          else if (page < pages) { page++; load(); } else { restoring = false; focusFirst(); }
         }
       }).catch(function (e) { if (!dead && my === gen) { loading = false; clearSkels(); if (!cells.length) errorView(root, e, function () { o.retry(); }); } });
     }
@@ -1203,6 +1250,38 @@
       destroy: function () { dead = true; gWin.off(); },
       focusState: function () { for (var i = 0; i < cells.length; i++) if (cells[i].card === N.nav.cur) return { idx: i, tab: tab }; return { tab: tab }; }
     };
+  }
+  // first Archive tile: every collection (they come from the website's API and have no images)
+  function collectionsTile() {
+    var name = N.t('collections'), c = ui.card({ id: 'collections', title: { english: name } }, 'tile', { image: '', name: name });
+    c.classList.add('k-coll');
+    c.onclick = function () { N.go('archive', { collections: 1 }); };
+    return c;
+  }
+  function collectionCell(cl) {
+    var cell = el('div', 'tcell');
+    cell.card = ui.card({ id: cl.id, title: { english: cl.name } }, 'tile', { image: '', name: cl.name, count: cl.count });
+    cell.card.classList.add('k-coll');
+    cell.card.onclick = function () { N.go('archive', { collection: cl.id, name: cl.name }); };
+    cell.appendChild(cell.card);
+    return cell;
+  }
+  function collectionList(root, restore) {
+    return pagedGrid(root, {
+      title: function () { return N.t('collections'); },
+      cols: 4,
+      cell: collectionCell,
+      // the website lists some collections with no titles; there is nothing to open in them
+      fetch: function (tab, page) { return N.api.collectionList(page).then(function (r) { return { items: r.items.filter(function (c) { return c.count > 0; }), pages: r.pages }; }); },
+      retry: function () { N.go('archive', { collections: 1 }, { replace: true }); }
+    }, restore);
+  }
+  function collectionTitles(root, params, restore) {
+    return pagedGrid(root, {
+      title: function () { return params.name || N.t('collections'); },
+      fetch: function () { return N.api.collection(params.collection); },
+      retry: function () { N.go('archive', params, { replace: true }); }
+    }, restore);
   }
   function archiveList(root, params, restore) {
     function arch(sort, page) { return { slugs: params.slug, streamonly: 1, page: page, orderby: sort, order: 'desc' }; }

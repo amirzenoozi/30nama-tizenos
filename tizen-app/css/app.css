@@ -461,6 +461,9 @@ html[dir=rtl] .tiles .card{margin-right:0;margin-left:24px}
 .ggrid{position:absolute;top:250px;left:var(--start);width:1700px;display:flex;flex-wrap:wrap}
 html[dir=rtl] .ggrid{left:auto;right:var(--start)}
 .ggrid .gcell{margin-right:40px;margin-bottom:42px}
+.ggrid .tcell{position:relative;flex:none;margin-right:40px;margin-bottom:40px}
+html[dir=rtl] .ggrid .tcell{margin-right:0;margin-left:40px}
+.card.k-coll{background:linear-gradient(135deg,var(--surface-2),var(--surface))}
 html[dir=rtl] .ggrid .gcell{margin-right:0;margin-left:40px}
 .person-arch .ggrid{top:660px}
 .person-hero{position:absolute;inset-block-start:150px;inset-inline-start:var(--start);width:900px;transition:opacity 240ms var(--e-out)}

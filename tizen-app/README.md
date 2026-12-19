@@ -9,7 +9,7 @@ Plain HTML/CSS/JS web app (no build step). Base resolution 1920x1080.
 - `fonts/`: bundled Vazirmatn woff2 (Regular/Medium/Bold/ExtraBold + Farsi-digit `FD` variants, SIL OFL 1.1).
 - `js/config.js`: constants, API keys (WEBTV verified, ANDROIDTV fallback), key codes, storage and DOM helpers, toast.
 - `js/i18n.js`: en/fa strings, `N.setLang` (sets `lang`/`dir`).
-- `js/api.js`: endpoint discovery with fallback hosts, `test` probing, `N.api.get/call`, session (`localStorage`).
+- `js/api.js`: endpoint discovery with fallback hosts, `test` probing, `N.api.get/call`, session (`localStorage`). `N.api.collections(id)` asks the website's API (`interface.30nama.com/api/v1`, its public key in `N.config.siteApi`) for the collections a title belongs to, since the app's API does not list them; Details shows one row per collection. `N.api.collectionList(page)` and `N.api.collection(id)` back the Collections tile on the Archive page.
 - `js/nav.js`: spatial navigation with per-element `onnav(dir)` overrides, `onfocus2` focus hook, container `reveal`, scopes, key-repeat "fast" mode (`body.fast`), `tizen.tvinputdevice.registerKey`.
 - `js/stage.js`: persistent backdrop (two layers, decode-then-crossfade, Ken Burns, poster-bleed fallback).
 - `js/ui.js`: icons, card factory (poster/land/top/grid/tile), meta line, start-anchored tracks, vertical scroll helper, episode tiles.
