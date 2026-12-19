@@ -100,7 +100,9 @@
     return im;
   };
   /* card poster: reveal only after decode so the fade never runs on a half-decoded bitmap */
+  // c._lazy: a card whose picture needs its own request (a collection collage) sets this; it runs once instead of loading c._src
   ui.load = function (c) {
+    if (c._lazy) { var lazy = c._lazy; c._lazy = null; lazy(); return; }
     if (c._on || !c._src) return; c._on = true;
     var im = c._im; if (!im) return;
     var src = c._src;
