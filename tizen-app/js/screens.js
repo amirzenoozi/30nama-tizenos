@@ -717,9 +717,11 @@
       // rows arrive from separate requests in any order; they are always shown in this order (key prefix before ':')
       var X_ORDER = ['col', 'cast', 'crew', 'rev', 'rec'];
       function xRank(key) { return X_ORDER.indexOf(key.split(':')[0]); }
-      function xRowAdd(key, title, height) {
+      // a row is its title area (the track's top in .track), its cards, then the same gap before the next row's title
+      var X_HEAD = 80, X_GAP = 72;
+      function xRowAdd(key, title, cardHeight) {
         var row = el('div', 'hrow'), hd = el('div', 'hrow-h', title), tr = el('div', 'track'), r = { key: key, el: row, tr: tr, cs: [], ws: [], mem: 0 };
-        row.style.height = height + 'px'; row.appendChild(hd); row.appendChild(tr);
+        row.style.height = (X_HEAD + cardHeight + X_GAP) + 'px'; row.appendChild(hd); row.appendChild(tr);
         var at = 0;
         while (at < xRows.length && xRank(xRows[at].key) <= xRank(key)) at++;
         xHost().insertBefore(row, xRows[at] ? xRows[at].el : null);
@@ -826,9 +828,9 @@
             ci.src = cv;
           }
         }
-        if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 380); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
-        if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 380); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
-        if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 404); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
+        if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 262); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
+        if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 262); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
+        if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 284); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
         if (d.recs.length) {
           var recRow = null, got = {}, n = 0, queued = [];
           var addRec = function (p) {
@@ -840,7 +842,7 @@
               got[p.id] = 1; n++;
               if (!recRow) {
                 queued.push(p); if (queued.length < 3) return;
-                recRow = xRowAdd('rec', N.t('moreLikeThis'), 412); queued.forEach(addRec); return;
+                recRow = xRowAdd('rec', N.t('moreLikeThis'), 300); queued.forEach(addRec); return;
               }
               addRec(p);
             });
@@ -855,7 +857,7 @@
       }
       function paintCollections(cols) {
         cols.forEach(function (cl) {
-          var r = xRowAdd('col:' + cl.id, N.t('collection') + ': ' + cl.name, 412);
+          var r = xRowAdd('col:' + cl.id, N.t('collection') + ': ' + cl.name, 300);
           cl.posts.forEach(function (p) { collectionCard(r, p); });
         });
         xRestore();
