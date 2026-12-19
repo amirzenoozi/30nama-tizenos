@@ -332,6 +332,7 @@ y 1036 │  next row header peeks (scroll affordance)
   - Buttons (y≈ 700): **Play** or **Resume S2·E5** (primary), **Episodes** (series only), **Trailer** (only if a field exists, otherwise omit), followed by icon-only Watchlist (eye) and Favorite (heart) toggles for signed-in users. Filled icons indicate membership; their labels appear while focused.
   - Cast: one line of text-3 `--t-cap`, "Cast: A, B, C…" (not focusable).
   - Spacing is the billboard's (8 / 8 / 16 / 16 / 32), then 24 above the cast line.
+- **Rows below the column** (the first header peeks at y=872; Down from the buttons enters them): one **"Collection: name"** row per collection the title belongs to, with posters in the website's order (the current title included, OK on it does nothing), then the TMDB rows Cast, Crew, Reviews and More like this. Rows always appear in that order, whichever request finishes first; a row added above the focused one keeps the focused row in place. Collections come from the website's API and show without TMDB; while they load, or when they fail, there are simply no collection rows.
 - **Back** goes to the previous screen and restores focus. The stage stays (no crossfade), so the return is instant and seamless.
 
 ### 9.5 Seasons and episodes (series)
