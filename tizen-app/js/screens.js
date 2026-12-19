@@ -705,10 +705,37 @@
         var m = { 'Returning Series': 'در حال پخش', 'Ended': 'پایان‌یافته', 'Canceled': 'لغو شده', 'In Production': 'در حال تولید', 'Planned': 'برنامه‌ریزی‌شده', 'Pilot': 'پایلوت' };
         return m[s] || s;
       }
+      function xHost() {
+        if (xEl) return xEl;
+        xEl = el('div', 'd-x'); xEl.appendChild(el('div', 'd-x-bg')); xEl.onnav = xNav; dpage.appendChild(xEl);
+        current.focusState = function () {
+          var c = N.nav.cur;
+          return c && c._xRow ? { row: c._xRow, idx: c._xIndex } : {};
+        };
+        return xEl;
+      }
+      // rows arrive from separate requests in any order; they are always shown in this order (key prefix before ':')
+      var X_ORDER = ['col', 'cast', 'crew', 'rev', 'rec'];
+      function xRank(key) { return X_ORDER.indexOf(key.split(':')[0]); }
       function xRowAdd(key, title, height) {
         var row = el('div', 'hrow'), hd = el('div', 'hrow-h', title), tr = el('div', 'track'), r = { key: key, el: row, tr: tr, cs: [], ws: [], mem: 0 };
         row.style.height = height + 'px'; row.appendChild(hd); row.appendChild(tr);
-        xRows.push(r); xEl.appendChild(row); return r;
+        var at = 0;
+        while (at < xRows.length && xRank(xRows[at].key) <= xRank(key)) at++;
+        xHost().insertBefore(row, xRows[at] ? xRows[at].el : null);
+        xRows.splice(at, 0, r); keepFocusedRowInView(); return r;
+      }
+      // a row added above the focused one pushes it down: scroll it back to where it was
+      function keepFocusedRowInView() {
+        var cur = N.nav.cur;
+        if (!xOn || !cur || !cur._xRow) return;
+        var r = xRows.filter(function (x) { return x.key === cur._xRow; })[0];
+        if (r) ui.vscroll(dpage, r.el, 250);
+      }
+      function xRestore() {
+        if (!restore || !restore.row) return;
+        var r = xRows.filter(function (x) { return x.key === restore.row; })[0], c = r && r.cs[restore.idx];
+        if (c) { restore = null; N.nav.focus(c, true); }
       }
       function xCard(r, c, w) {
         var i = r.cs.length;
@@ -799,7 +826,6 @@
             ci.src = cv;
           }
         }
-        xEl = el('div', 'd-x'); xEl.appendChild(el('div', 'd-x-bg')); xEl.onnav = xNav; dpage.appendChild(xEl);
         if (d.cast.length) { var rc2 = xRowAdd('cast', N.t('cast'), 380); d.cast.forEach(function (p) { xCard(rc2, faceCard(p, p.c), 180); }); }
         if (d.crew.length) { var rr = xRowAdd('crew', N.t('crew'), 380); d.crew.forEach(function (p) { xCard(rr, faceCard(p, N.t(p.j)), 180); }); }
         if (d.reviews.length) { var rv = xRowAdd('rev', N.t('reviews'), 404); d.reviews.forEach(function (x) { xCard(rv, revCard(x), 520); }); }
@@ -820,20 +846,22 @@
             });
           });
         }
-        if (restore && restore.row) {
-          var restoreRow = restore.row, restoreIdx = restore.idx;
-          for (var ri = 0; ri < xRows.length; ri++) {
-            var row = xRows[ri];
-            if (row.key === restoreRow && row.cs[restoreIdx]) {
-              restore = null; N.nav.focus(row.cs[restoreIdx], true); break;
-            }
-          }
-        }
-        current.focusState = function () {
-          var c = N.nav.cur;
-          return c && c._xRow ? { row: c._xRow, idx: c._xIndex } : {};
-        };
+        xRestore();
       }
+      function collectionCard(r, p) {
+        var c = ui.card(p, 'poster');
+        if (String(p.id) !== String(post.id)) c.onclick = function () { N.go('details', { id: p.id }); };
+        xCard(r, c, 200); ui.load(c);
+      }
+      function paintCollections(cols) {
+        cols.forEach(function (cl) {
+          var r = xRowAdd('col:' + cl.id, N.t('collection') + ': ' + cl.name, 412);
+          cl.posts.forEach(function (p) { collectionCard(r, p); });
+        });
+        xRestore();
+      }
+      // optional extra: while loading or after a failure the page simply has no collection rows
+      N.api.collections(post.id).then(function (cols) { if (!dead && cols.length) paintCollections(cols); }).catch(function () {});
       if (tmOn) N.tmdb.details(post).then(function (d) { if (!dead && d) paintTmdb(d); }).catch(function () {});
       current.onPlayerClosed = function () {
         var last = N.player.last;

@@ -468,6 +468,41 @@
   function mix(base, extra) { var o = {}, k; for (k in base) o[k] = base[k]; for (k in extra) o[k] = extra[k]; return o; }
   api.single = function (id, extra) { return api.cached('single', { post_id: id }, extra ? mix(api.P.single, extra) : api.P.single); };
 
+  /* ---------- website API: collections ----------
+     Only the website's API lists the collections a title belongs to. Its `single` is the whole web page (~250 KB), so just the
+     collections are kept, in memory, with their posts reshaped like this API's posts so cards and Details can use them. */
+  var colCache = {}, COL_TTL = 10 * MIN;
+  function siteCall(path) {
+    var s = C.siteApi;
+    return timeout(fetch(N.proxied(s.host + '/action/' + path), { method: 'POST', headers: { 'c-api-key': s.key, 'c-platform': s.platform } }), 20000, path)
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.success) throw new Error((j && j.msg) || 'error'); return j.result; });
+  }
+  function sitePost(p) {
+    var im = p.image || {}, po = im.poster || {};
+    return {
+      id: p.id,
+      title: { english: p.title || '', local: p.persian_title || null },
+      image: { poster: { webp: { medium: po.medium_webp, large: po.large_webp }, jpg: { medium: po.medium, large: po.large } }, cover: { webp: im.cover_webp, jpg: im.cover } },
+      options: { is_series: !!p.is_series, coming_soon: !!p.coming_soon, free_stream: !!p.free_stream, persian_subtitle: !!p.persian_subtitle }
+    };
+  }
+  function siteCollections(r) {
+    return ((r && r.collections) || []).map(function (c) { return { id: c.id, name: c.name || '', posts: (c.posts || []).map(sitePost) }; })
+      .filter(function (c) { return c.posts.length > 0; });
+  }
+  // resolves with [{id, name, posts}] (empty when the title is in no collection); failures are not cached
+  api.collections = function (id) {
+    var k = String(id);
+    if (!/^\d+$/.test(k)) return Promise.reject(new Error('bad post id'));
+    var hit = colCache[k];
+    if (hit && Date.now() - hit.t < COL_TTL) return hit.p;
+    var p = siteCall('single/id/' + k).then(siteCollections);
+    colCache[k] = { t: Date.now(), p: p };
+    p.catch(function () { if (colCache[k] && colCache[k].p === p) delete colCache[k]; });
+    return p;
+  };
+
   /* ---------- prefetch ----------
      A poster that rests under focus (~400 ms, not while the key repeats) gets its `single` and cover image warmed, so opening Details is instant.
      At most one prefetch runs at a time (the latest wait-listed one wins), only when the request queue is idle, never stream/download. */
