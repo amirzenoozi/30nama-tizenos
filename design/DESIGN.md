@@ -369,12 +369,16 @@ y 1036 │  next row header peeks (scroll affordance)
   - Title `--t-xl` "Browse".
   - **Categories** as a pill row.
   - Below that, **Genres** as tiles: 360x200, radius `--r-tile`, using `menu.genres[].image` as the background (fade-in like posters). A static bottom gradient overlays it, with the genre name in `--t-l` 700 bottom-start and the count in `--t-cap` text-2. The grid has 4 columns, gap 24.
+  - The first tile is **Collections**: no image, a static diagonal `--surface-2` → `--surface` gradient (`.k-coll`) and no count.
 - **Grid page** (slug):
   - Header row: the title (`--t-xl`), a result count (text-3), and the **sort tabs** aligned to the end: All · Recently updated · Most popular · Release year, mapped to `orderby` `all` / `update` / `favorite` / `year`. These are the website's sorts that the `archive` action honours; it ignores the website's newest (`id`), IMDb and 30nama-user-rating sorts, which come from a different backend.
   - **Connected tabs** (`ui.tabs`, also used by My list's Watchlist / Favorites): one track (radius 20, `rgba(255,255,255,.08)`, 4px padding) holding 56px tabs (radius `--r-tile`, 8px apart). The current tab has a `rgba(255,255,255,.14)` fill and text-1; a 3px accent bar sits under its label and glides to the newly picked tab (`translateX` + `scaleX`, `--d-move`). Focus is the usual white pill. Up from the grid returns to the current tab. Extra actions (My list's Photos) stay separate pills after the track.
   - Grid: 7 columns of 200x300 posters, gap 40 horizontal / 56 vertical, with the title under each card. The 7th column ends at 1920-96, the end edge of the sort tabs.
   - Vertical scroll by `translateY` keeps the focused row at y=260. The header slides up and fades with the first scroll.
   - **Paging:** when focus reaches the second-to-last loaded row, fetch the next page. Append skeleton cards immediately and replace them as data arrives. Never reset focus.
+- **Collections** (from the website's API, `N.api.collectionList` / `N.api.collection`), on the same grid page without sort tabs:
+  - The list: 4 columns of the 360x200 collection tiles (name and title count), A to Z, gap 40, paged 24 at a time like the poster grid. Collections the website lists with no titles are left out.
+  - OK on a collection opens its titles as the 7-column poster grid (all in one response, no paging), with the collection's name and the title count in the header.
 - `.stage-dim` .72 for both pages.
 
 ### 9.8 Settings
