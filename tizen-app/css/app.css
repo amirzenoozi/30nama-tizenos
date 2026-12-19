@@ -464,6 +464,10 @@ html[dir=rtl] .ggrid{left:auto;right:var(--start)}
 .ggrid .tcell{position:relative;flex:none;margin-right:40px;margin-bottom:40px}
 html[dir=rtl] .ggrid .tcell{margin-right:0;margin-left:40px}
 .card.k-coll{background:linear-gradient(135deg,var(--surface-2),var(--surface))}
+.collage{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;overflow:hidden}
+.cstrip{position:absolute;left:-28px;top:-56px;width:416px;height:312px;display:flex;transform:rotate(-8deg)}
+.cstrip img{flex:1 1 0;min-width:0;height:204px;margin-top:54px;margin-right:4px;object-fit:cover;border-radius:6px;opacity:0;transition:opacity 240ms var(--e-out)}
+.cstrip img.in{opacity:1}
 html[dir=rtl] .ggrid .gcell{margin-right:0;margin-left:40px}
 .person-arch .ggrid{top:660px}
 .person-hero{position:absolute;inset-block-start:150px;inset-inline-start:var(--start);width:900px;transition:opacity 240ms var(--e-out)}

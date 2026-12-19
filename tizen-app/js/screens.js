@@ -1253,17 +1253,37 @@
       focusState: function () { for (var i = 0; i < cells.length; i++) if (cells[i].card === N.nav.cur) return { idx: i, tab: tab }; return { tab: tab }; }
     };
   }
-  // first Archive tile: every collection (they come from the website's API and have no images)
+  /* Collections have no images in the website's API, so a tile shows its collection's first three posters side by side,
+     slightly turned and cropped by the tile. They load with the grid's lazy window (ui.load runs card._lazy). */
+  var FEATURED_COLLECTION = 18935; // Harry Potter: pictures the Archive's Collections tile
+  function collagePosters(card, posts) {
+    var urls = posts.slice(0, 3).map(ui.posterUrl).filter(Boolean);
+    if (!urls.length) return;
+    var box = el('div', 'collage'), strip = el('div', 'cstrip');
+    urls.forEach(function (u) {
+      var im = el('img', ''); im.alt = ''; im.decoding = 'async';
+      im.onload = function () { im.classList.add('in'); };
+      im.src = u; strip.appendChild(im);
+    });
+    box.appendChild(strip);
+    card.insertBefore(box, card.querySelector('.shade'));
+  }
+  function lazyCollage(card, collectionId) {
+    card._lazy = function () { N.api.collection(collectionId).then(function (c) { collagePosters(card, c.posts); }).catch(function () {}); };
+  }
+  // first Archive tile: every collection
   function collectionsTile() {
     var name = N.t('collections'), c = ui.card({ id: 'collections', title: { english: name } }, 'tile', { image: '', name: name });
     c.classList.add('k-coll');
     c.onclick = function () { N.go('archive', { collections: 1 }); };
+    lazyCollage(c, FEATURED_COLLECTION); ui.load(c);
     return c;
   }
   function collectionCell(cl) {
     var cell = el('div', 'tcell');
     cell.card = ui.card({ id: cl.id, title: { english: cl.name } }, 'tile', { image: '', name: cl.name, count: cl.count });
     cell.card.classList.add('k-coll');
+    lazyCollage(cell.card, cl.id);
     cell.card.onclick = function () { N.go('archive', { collection: cl.id, name: cl.name }); };
     cell.appendChild(cell.card);
     return cell;
